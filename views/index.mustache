@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Rally Group B Board</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header style="display: flex; justify-content: space-between; align-items: center; padding: 10px;">
+    <h1>Доска объявлений</h1>
+
+    {{#username}}
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <a href="/add">➕ Добавить</a>
+        <a href="/profile">{{username}}</a>
+        {{#avatar}}
+          <img src="{{avatar}}" alt="Аватар" style="width: 40px; height: 40px; border-radius: 50%;">
+        {{/avatar}}
+        {{^avatar}}
+          <img src="/default-avatar.png" alt="Default" style="width: 40px; height: 40px; border-radius: 50%;">
+        {{/avatar}}
+        <a href="/logout">Выйти</a>
+      </div>
+    {{/username}}
+
+    {{^username}}
+      <div style="display: flex; gap: 10px;">
+        <a href="/login">Войти</a>
+        <a href="/register">Регистрация</a>
+      </div>
+    {{/username}}
+  </header>
+
+  <main style="padding: 20px;">
+    {{#posts.length}}
+      <div class="accordion">
+        {{#posts}}
+          <div class="post">
+            <div class="post-title">{{title}}</div>
+            <div class="post-body">
+              <p>{{body}}</p>
+              <p><strong>Автор:</strong> {{author}}</p>
+              <form action="/delete/{{_id}}" method="POST">
+                <button type="submit">Удалить</button>
+              </form>
+            </div>
+          </div>
+        {{/posts}}
+      </div>
+    {{/posts.length}}
+
+    {{^posts.length}}
+      <p>Пока нет объявлений.</p>
+    {{/posts.length}}
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.post-title').forEach(title => {
+        title.addEventListener('click', () => {
+          const body = title.nextElementSibling;
+          body.classList.toggle('visible');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<header>
+  <nav>
+    {{#username}}
+      <div style="float: right;">
+        {{#avatar}}
+          <img src="{{avatar}}" alt="Аватар" style="width: 40px; height: 40px; border-radius: 50%;">
+        {{/avatar}}
+        {{^avatar}}
+          <span>👤</span>
+        {{/avatar}}
+        <a href="/logout">Выйти</a>
+      </div>
+    {{/username}}
+    {{^username}}
+      <div style="float: right;">
+        <a href="/login">Войти</a> | <a href="/register">Регистрация</a>
+      </div>
+    {{/username}}
+  </nav>
+</header>
+
+{{!-- Подключать partials/header.mustache нужно через res.render('page', { ..., partials: { header: 'partials/header' } }),
+но пока через <header> прям в начало всех страниц --}}
