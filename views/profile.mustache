@@ -1,8 +1,14 @@
 <h2>Профиль пользователя</h2>
 
+<p><a href="/">← Вернуться на главную</a></p>
+
 <div class="profile">
-  <img src="/uploads/{{user.avatar}}" alt="Аватар" class="profile-avatar">
+  <img src="{{#user.avatar}}{{user.avatar}}{{/user.avatar}}{{^user.avatar}}/default-avatar.png{{/user.avatar}}"
+     alt="Аватар" class="profile-avatar">
+
   <h3>{{user.username}}</h3>
+
+  <p><a href="/profile/edit">Изменить иконку аватара</a></p>
 
   <h4>Мои объявления:</h4>
   <div class="accordion">

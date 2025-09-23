@@ -10,6 +10,7 @@ const session = require('express-session');
 const MongoStore = require('connect-mongo');
 const authRoutes = require('./routes/auth');
 const postRoutes = require('./routes/posts');
+const attachUser = require('./middleware/attachUser');
 
 //Все сессии
 app.use(express.urlencoded({ extended: true }));
@@ -26,6 +27,7 @@ app.use(session({
 //Кореша
 app.use(authRoutes);
 app.use('/', postRoutes);
+app.use(attachUser);
 
 // ------------ Подключение к MongoDB ------------
 mongoose.connect('mongodb://localhost:27017/rally_board')

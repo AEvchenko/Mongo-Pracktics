@@ -1,5 +1,7 @@
 <header>
   <nav>
+    <a href="/"> Главная</a>
+
     {{#username}}
       <div style="float: right;">
         {{#avatar}}
@@ -11,6 +13,7 @@
         <a href="/logout">Выйти</a>
       </div>
     {{/username}}
+
     {{^username}}
       <div style="float: right;">
         <a href="/login">Войти</a> | <a href="/register">Регистрация</a>

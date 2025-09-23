@@ -2,7 +2,7 @@ const { requireAuth } = require('../middleware/auth');
 const express = require('express');
 const router = express.Router();
 const User = require('../models/User');
-const Post = require('../models/Post'); // Не забыть импортировать модель
+const Post = require('../models/Post');
 const bcrypt = require('bcrypt');
 
 // Форма регистрации
@@ -54,26 +54,29 @@ router.get('/logout', (req, res) => {
   });
 });
 
-router.get('/profile', async (req, res) => {
-  if (!req.session.userId) {
-    return res.redirect('/login');
-  }
-
-  const posts = await Post.find({ author: req.session.username }).lean();
-
-  res.render('profile', {
-    username: req.session.username,
-    avatar: req.session.avatar,
-    posts
-  });
-});
-
-// GET /profile
+// Профиль
 router.get('/profile', requireAuth, async (req, res) => {
-  const user = await User.findOne({ username: req.session.username });
-  const posts = await Post.find({ author: req.session.username }).sort({ createdAt: -1 });
-  res.render('profile', { user, posts });
+  const user = await User.findById(req.session.userId).lean();
+  const posts = await Post.find({ author: user.username }).sort({ createdAt: -1 }).lean();
+  res.render('profile', { user, posts, isHome: false });
 });
 
+// Форма редактирования профиля (GET)
+router.get('/profile/edit', requireAuth, async (req, res) => {
+  const user = await User.findById(req.session.userId).lean();
+  res.render('editProfile', { user });
+});
+
+// Обновление профиля (POST)
+router.post('/profile/edit', requireAuth, async (req, res) => {
+  const { avatar } = req.body;
+  const user = await User.findById(req.session.userId);
+  if (user) {
+    user.avatar = avatar || '';
+    await user.save();
+    req.session.avatar = user.avatar;
+  }
+  res.redirect('/profile');
+});
 
 module.exports = router;

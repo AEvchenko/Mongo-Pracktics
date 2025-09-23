@@ -5,13 +5,19 @@ const { requireAuth } = require('../middleware/auth');
 
 // Показ всех объявлений
 router.get('/', async (req, res) => {
-  const posts = await Post.find().sort({ createdAt: -1 });
-  res.render('index', { posts, username: req.session.username, avatar: req.session.avatar });
+  const posts = await Post.find().sort({ createdAt: -1 }).lean();
+
+  // Автор поста
+  posts.forEach(p => {
+    p.isOwner = req.session.username === p.author;
+  });
+
+  res.render('index', { posts, username: req.session.username, avatar: req.session.avatar, isHome: true });
 });
 
 // Показ формы добавления
-router.get('/add', (req, res) => {
-  res.render('add', { username: req.session.username });
+router.get('/add', requireAuth, (req, res) => {
+  res.render('add', { username: req.session.username, isHome: false });
 });
 
 // Обработка формы добавления
@@ -23,10 +29,17 @@ router.post('/add', requireAuth, async (req, res) => {
   res.redirect('/');
 });
 
-//Удаляй при мне
+// Удаление своих постов
 router.post('/delete/:id', requireAuth, async (req, res) => {
   const { id } = req.params;
   try {
+    const post = await Post.findById(id);
+    if (!post) return res.status(404).send('Пост не найден');
+
+    if (post.author !== req.session.username) {
+      return res.status(403).send('Вы не можете удалить чужой пост');
+    }
+
     await Post.findByIdAndDelete(id);
     res.redirect('/');
   } catch (err) {
